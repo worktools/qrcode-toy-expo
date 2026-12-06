@@ -100,12 +100,12 @@
                       hint-fn $ Fn (-> Unit) (:features :js-ffi) (:async)
                       let
                           status $ js-cast
-                            js-await $ .!requestPermissionsAsync BarCodeScanner
+                            calcit.js/js-await $ .!requestPermissionsAsync BarCodeScanner
                             , 'app.comp.container/PermissionStatus
                         .set! *permission $ = (.-status status) |granted
                   get-permissions
                   , js/undefined
-                js-array
+                calcit.js/js-array
               <><>
                 <> StatusBar $ js{} $ :style |light
                 comp-scan *show-scan $ fn (content)
@@ -134,7 +134,7 @@
                           hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi) (:async)
                           let
                               result $ js-cast
-                                js-await $ launchImageLibraryAsync $ js{} (:allowsEditing true) (:quality 1)
+                                calcit.js/js-await $ launchImageLibraryAsync $ js{} (:allowsEditing true) (:quality 1)
                                 , 'app.comp.container/ImagePickerResult
                             if (.-canceled result)
                               when
@@ -151,7 +151,7 @@
                                   let
                                       asset $ js-cast (.-0 assets) 'app.comp.container/ImageAsset
                                       results $ js-cast
-                                        js-await $ .!scanFromURLAsync BarCodeScanner $ .-uri asset
+                                        calcit.js/js-await $ .!scanFromURLAsync BarCodeScanner $ .-uri asset
                                         , 'app.comp.container/BarcodeResults
                                     if
                                       > (.-length results) 0
@@ -261,7 +261,7 @@
               :features :js-ffi
             let
                 host $ js-cast hooks 'app.core/ReactHooksHost
-              .element host component props $ js-array & children
+              .element host component props $ calcit.js/js-array & children
           :examples $ []
           :schema $ quote $ Fn C P
             & $ JsNullish JsObject
@@ -272,7 +272,7 @@
           :code $ quote $ defn <><> (& args)
             let
                 host $ js-cast hooks 'app.core/ReactHooksHost
-              .fragment host $ js-array & args
+              .fragment host $ calcit.js/js-array & args
           :examples $ []
           :schema $ quote $ Fn
             & $ JsNullish JsObject
@@ -343,7 +343,7 @@
           :code $ quote $ defn text-element (component props text)
             let
                 host $ js-cast hooks 'app.core/ReactHooksHost
-              .element host component props $ js-array text
+              .element host component props $ calcit.js/js-array text
           :examples $ []
           :schema $ quote $ Fn C P String (-> JsObject) (:generics C P) (:features :js-ffi)
         'use-atom $ %{} 'CodeEntry (:doc |)
