@@ -377,7 +377,9 @@
       :defs $ {}
         'NativeHost $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait NativeHost
-            .register! $ Fn NativeHost C (-> Unit) (:generics C)
+            .register! $ Fn NativeHost
+              Fn JsObject (JsNullish JsObject) (-> JsObject) (:features :js-ffi)
+              -> Unit
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :register! |registerRootComponent
