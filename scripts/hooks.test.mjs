@@ -3,11 +3,13 @@ import test from 'node:test';
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import * as runtime from '../js-out/calcit.core.mjs';
-import { use_atom, text_element, _LT__GT_ as element, _LT__GT__LT__GT_ as fragment } from '../js-out/app.core.mjs';
+import {
+  use_atom, text_element, _$lt$gt as element, _$lt$gt$lt$gt as fragment,
+  _$ampatom_state$colonderef$colonimpl_486f6f6b41746f6d496d706c as read,
+  _$ampatom_state$colonset$bang$colonimpl_486f6f6b41746f6d496d706c as write,
+  _$ampatom_state$colonswap$bang$colonimpl_486f6f6b41746f6d496d706c as swap,
+} from '../js-out/app.core.mjs';
 
-const read = (atom) => runtime.invoke_method('deref', atom);
-const write = (atom, value) => runtime.invoke_method('set!', atom, value);
-const swap = (atom, update) => runtime.invoke_method('swap!', atom, update);
 
 test('scan visibility reads the latest cell during batched toggles and re-render', () => {
   let atom;
