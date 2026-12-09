@@ -63,6 +63,13 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
+        'ImagePickerHost $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftrait ImagePickerHost
+            .launch! $ Fn ImagePickerHost JsObject $ -> JsObject
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} $ :launch! |launchImageLibraryAsync
+          :schema $ quote Trait
         'ImagePickerResult $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait ImagePickerResult (:canceled 'Bool)
             :assets $ JsNullish JsArray
@@ -104,11 +111,12 @@
                             , 'app.comp.container/PermissionStatus
                         .set! *permission $ = (.-status status) |granted
                   get-permissions
-                  , js/undefined
+                  , &unit
                 calcit.js/js-array
               <><>
                 <> StatusBar $ js{} $ :style |light
                 comp-scan *show-scan $ fn (content)
+                  hint-fn $ Fn String (-> Unit) (:features :js-ffi)
                   let
                       c $ .trim content
                     .set! *result $ Some c
@@ -120,7 +128,8 @@
                       text-element Text
                         js{} $ :style $ js{} (:fontFamily |monospace) (:marginBottom 12)
                         str "|Scan result: " $ match (.deref *result)
-                          (:some text) (js/JSON.stringify text)
+                          (:some text)
+                            decode-map-as (js/JSON.stringify text) String
                           (:none) |null
                     <> View
                       js{} $ :style $ js{} (:flexDirection |row) (:gap 8)
@@ -134,7 +143,8 @@
                           hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi) (:async)
                           let
                               result $ js-cast
-                                calcit.js/js-await $ launchImageLibraryAsync $ js{} (:allowsEditing true) (:quality 1)
+                                calcit.js/js-await $ .launch! (js-cast native-host app.comp.container/ImagePickerHost)
+                                  js{} (:allowsEditing true) (:quality 1)
                                 , 'app.comp.container/ImagePickerResult
                             if (.-canceled result)
                               when
@@ -221,6 +231,7 @@
                         :style $ js{} (:borderWidth 1) (:width 260) (:paddingHorizontal 8)
                         :placeholder "|raw text"
                         :onChangeText $ fn (raw)
+                          hint-fn $ Fn String (-> Unit) (:features :js-ffi)
                           let
                               t $ decode-map-as raw 'String
                             ; js/console.log |Change t
@@ -249,7 +260,7 @@
             app.core :refer $ <> <><> text-element use-atom js{} js[]
             |react-native-qrcode-svg :default QRCode
             |expo-status-bar :refer $ StatusBar
-            |expo-image-picker :refer $ launchImageLibraryAsync
+            |../native-adapter.mjs :default native-host
     'app.core $ %{} 'FileEntry
       :defs $ {}
         '<> $ %{} 'CodeEntry (:doc |)
@@ -261,7 +272,7 @@
               :features :js-ffi
             let
                 host $ js-cast hooks 'app.core/ReactHooksHost
-              .element host component props $ calcit.js/js-array & children
+              .element host component props children
           :examples $ []
           :schema $ quote $ Fn C P
             & $ JsNullish JsObject
@@ -272,7 +283,7 @@
           :code $ quote $ defn <><> (& args)
             let
                 host $ js-cast hooks 'app.core/ReactHooksHost
-              .fragment host $ calcit.js/js-array & args
+              .fragment host args
           :examples $ []
           :schema $ quote $ Fn
             & $ JsNullish JsObject
@@ -321,15 +332,16 @@
           :schema $ quote Trait
         'ReactHooksHost $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait ReactHooksHost
-            .use-cell $ Fn app.core/ReactHooksHost T (-> T) (:generics T)
+            .use-cell $ Fn app.core/ReactHooksHost (Ref T)
+              -> $ Ref T
+              :generics T
             .use-setter $ Fn app.core/ReactHooksHost T
               -> $ Fn T $ -> Unit
               :generics T
-            .element $ Fn app.core/ReactHooksHost C P JsObject (-> JsObject) (:generics C P)
-            .fragment $ :: 'Fn $ {}
-              :generics $ []
-              :args $ [] 'app.core/ReactHooksHost 'JsObject
-              :return 'JsObject
+            .element $ Fn app.core/ReactHooksHost C P (List Child) (-> JsObject) (:generics C P Child)
+            .fragment $ Fn app.core/ReactHooksHost
+              List $ JsNullish JsObject
+              -> JsObject
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
@@ -343,7 +355,7 @@
           :code $ quote $ defn text-element (component props text)
             let
                 host $ js-cast hooks 'app.core/ReactHooksHost
-              .element host component props $ calcit.js/js-array text
+              .element host component props $ [] text
           :examples $ []
           :schema $ quote $ Fn C P String (-> JsObject) (:generics C P) (:features :js-ffi)
         'use-atom $ %{} 'CodeEntry (:doc |)
@@ -363,8 +375,21 @@
           :require $ |../hooks.mjs :default hooks
     'app.main $ %{} 'FileEntry
       :defs $ {}
+        'NativeHost $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftrait NativeHost
+            .register! $ Fn NativeHost
+              Fn JsObject (JsNullish JsObject) (-> JsObject) (:features :js-ffi)
+              -> Unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} $ :register! |registerRootComponent
+          :schema $ quote Trait
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (registerRootComponent comp-container) &unit
+          :code $ quote $ defn main! ()
+            let
+                host $ js-cast native-host app.main/NativeHost
+              host .register! comp-container
+            , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi)
         'reload! $ %{} 'CodeEntry (:doc |)
@@ -373,5 +398,6 @@
           :schema $ quote $ Fn (-> Unit)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.main
-          :require (|expo/build/launch/registerRootComponent :default registerRootComponent)
+          :require
             app.comp.container :refer $ comp-container
+            |../native-adapter.mjs :default native-host
