@@ -135,7 +135,9 @@
                       js{} $ :style $ js{} (:flexDirection |row) (:gap 8)
                       if (.deref *permission)
                         <> Button $ js{} (:title |Scan)
-                          :onPress $ fn (e) (.swap! *show-scan not)
+                          :onPress $ fn (e)
+                            hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                            .swap! *show-scan not
                         text-element Text (js{})
                           str-spaced "|No permission" $ .deref *permission
                       <> Button $ js{} (:title |File)
@@ -168,7 +170,9 @@
                                       .set! *result $ Some $ read-barcode-data (.-first results)
                             , &unit
                       <> Button $ js{} (:title |Text)
-                        :onPress $ fn (e) (.show draft-plugin)
+                        :onPress $ fn (e)
+                          hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                          .show draft-plugin
                     let
                         content $ .unwrap-or (.deref *result) |
                       if
@@ -197,7 +201,9 @@
               <> Pressable
                 js{}
                   :style $ js{} (:backgroundColor |#555) (:color |#fff) (:justifyContent |center) (:alignItems |center) (:width 80) (:height 40) (:position |absolute) (:top 40) (:right 20)
-                  :onPress $ fn (e) (.set! *show-scan false)
+                  :onPress $ fn (e)
+                    hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                    .set! *show-scan false
                 text-element Text
                   js{} $ :style $ js{} (:color |#fff)
                   , |Close
@@ -244,6 +250,7 @@
                           js{} $ :style $ js{}
                           <> Button $ js{} (:title |Submit)
                             :onPress $ fn (e)
+                              hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
                               on-submit $ .deref *draft
                               .set! *show? false
               DraftPluginState :draft-plugin node *draft *show?
