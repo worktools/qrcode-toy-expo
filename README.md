@@ -2,7 +2,7 @@
 
 基于 Expo SDK49 / React Native 0.72 的原生二维码工具，支持相机扫码、图片扫码与文本二维码生成。
 
-迁移候选使用 Calcit 0.62.0-alpha.4 / `@calcit/procs@0.62.0-alpha.4`、Node.js 24 和 Yarn 4.18.0；升级时需同步安装工具链并重新生成 JS。
+迁移候选使用 Calcit 0.62.0-alpha.5 / `@calcit/procs@0.62.0-alpha.5`、Node.js 24 和 Yarn 4.18.0；升级时需同步安装工具链并重新生成 JS。
 使用类型自身的 `:impls` 和 `defimpl` 声明 Hook / Draft 行为。采用当前 Calcit 数据声明语法。隐藏扫码背后的主界面和空二维码时，显式向 React 传递 null；扫码结果继续用 Option 区分尚无结果和空字符串。
 保留 Expo49 / React Native0.72，
 此次不迁移 Expo SDK、设备权限或商店发布流程；相机/相册仍需要原权限与真机验收。
