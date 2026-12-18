@@ -24,22 +24,18 @@
         'DraftPluginImpl $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defimpl DraftPluginState DraftPluginOps
             .render $ fn (self)
-              hint-fn $ Fn DraftPluginState $ -> JsObject
               match self $
                 :draft-plugin node draft visibility
                 , node
             .show $ fn (self)
-              hint-fn $ Fn DraftPluginState $ -> Unit
               match self $
                 :draft-plugin node draft visibility
                 .set! visibility true
             .hide $ fn (self)
-              hint-fn $ Fn DraftPluginState $ -> Unit
               match self $
                 :draft-plugin node draft visibility
                 .set! visibility false
             .get $ fn (self)
-              hint-fn $ Fn DraftPluginState $ -> String
               match self $
                 :draft-plugin node draft visibility
                 .deref draft
@@ -99,12 +95,11 @@
                 *show-scan $ use-atom false
                 *result $ use-atom $ assert-type None (Option String)
                 draft-plugin $ use-draft-plugin $ fn (content)
-                  hint-fn $ Fn String $ -> Unit
                   .set! *result $ Some content
               React/useEffect
                 fn () $ let
                     get-permissions $ fn ()
-                      hint-fn $ Fn (-> Unit) (:features :js-ffi) (:async)
+                      fn-type $ Fn (-> Unit) (:features :js-ffi) (:async)
                       let
                           status $ js-cast
                             calcit.js/js-await $ .!requestPermissionsAsync BarCodeScanner
@@ -116,7 +111,7 @@
               <><>
                 <> StatusBar $ js{} $ :style |light
                 comp-scan *show-scan $ fn (content)
-                  hint-fn $ Fn String (-> Unit) (:features :js-ffi)
+                  fn-type $ Fn String (-> Unit) (:features :js-ffi)
                   let
                       c $ .trim content
                     .set! *result $ Some c
@@ -136,13 +131,13 @@
                       if (.deref *permission)
                         <> Button $ js{} (:title |Scan)
                           :onPress $ fn (e)
-                            hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                            fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
                             .swap! *show-scan not
                         text-element Text (js{})
                           str-spaced "|No permission" $ .deref *permission
                       <> Button $ js{} (:title |File)
                         :onPress $ fn (e)
-                          hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi) (:async)
+                          fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi) (:async)
                           let
                               result $ js-cast
                                 calcit.js/js-await $ .launch! (js-cast native-host app.comp.container/ImagePickerHost)
@@ -171,7 +166,7 @@
                             , &unit
                       <> Button $ js{} (:title |Text)
                         :onPress $ fn (e)
-                          hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                          fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
                           .show draft-plugin
                     let
                         content $ .unwrap-or (.deref *result) |
@@ -193,7 +188,7 @@
                 :onRequestClose $ fn () $ .set! *show-scan false
               <> BarCodeScanner $ js{}
                 :onBarCodeScanned $ fn (info)
-                  hint-fn $ Fn BarcodeEvent (-> Unit) (:features :js-ffi)
+                  fn-type $ Fn BarcodeEvent (-> Unit) (:features :js-ffi)
                   js/console.log |Scaned info
                   .set! *show-scan false
                   on-scan $ read-barcode-data info
@@ -202,7 +197,7 @@
                 js{}
                   :style $ js{} (:backgroundColor |#555) (:color |#fff) (:justifyContent |center) (:alignItems |center) (:width 80) (:height 40) (:position |absolute) (:top 40) (:right 20)
                   :onPress $ fn (e)
-                    hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                    fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
                     .set! *show-scan false
                 text-element Text
                   js{} $ :style $ js{} (:color |#fff)
@@ -237,7 +232,7 @@
                         :style $ js{} (:borderWidth 1) (:width 260) (:paddingHorizontal 8)
                         :placeholder "|raw text"
                         :onChangeText $ fn (raw)
-                          hint-fn $ Fn String (-> Unit) (:features :js-ffi)
+                          fn-type $ Fn String (-> Unit) (:features :js-ffi)
                           let
                               t $ decode-map-as raw 'String
                             ; js/console.log |Change t
@@ -250,7 +245,7 @@
                           js{} $ :style $ js{}
                           <> Button $ js{} (:title |Submit)
                             :onPress $ fn (e)
-                              hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                              fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
                               on-submit $ .deref *draft
                               .set! *show? false
               DraftPluginState :draft-plugin node *draft *show?
@@ -271,31 +266,22 @@
     'app.core $ %{} 'FileEntry
       :defs $ {}
         '<> $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn <> (component props & children)
-            hint-fn $ Fn C P
-              & $ JsNullish JsObject
-              -> JsObject
-              :generics C P
-              :features :js-ffi
-            let
-                host $ js-cast hooks 'app.core/ReactHooksHost
-              .element host component props children
+          :code $ quote $ defmacro <> (component props & children)
+            if (empty? children)
+              quasiquote $ app.core/create-element ~component ~props $ assert-type ([]) (List JsObject)
+              quasiquote $ app.core/create-element ~component ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn C P
-            & $ JsNullish JsObject
-            -> JsObject
-            :generics C P
-            :features :js-ffi
+          :schema $ quote $ Macro Syntax Syntax (& Syntax)
+            -> $ Expr Dynamic
         '<><> $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn <><> (& args)
-            let
-                host $ js-cast hooks 'app.core/ReactHooksHost
-              .fragment host args
+          :code $ quote $ defmacro <><> (& args)
+            if (empty? args)
+              quasiquote $ app.core/create-fragment $ assert-type ([])
+                List $ JsNullish JsObject
+              quasiquote $ app.core/create-fragment $ [] ~@args
           :examples $ []
-          :schema $ quote $ Fn
-            & $ JsNullish JsObject
-            -> JsObject
-            :features :js-ffi
+          :schema $ quote $ Macro (& Syntax)
+            -> $ Expr Dynamic
         'AtomState $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum AtomState (:generics T) (:impls HookAtomOps)
             :atom (Ref T)
@@ -305,17 +291,17 @@
         'HookAtomImpl $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defimpl AtomState HookAtomOps
             .deref $ fn (self)
-              hint-fn $ Fn (AtomState T) (-> T) (:generics T)
+              fn-type $ Fn (AtomState T) (-> T) (:generics T)
               match self $
                 :atom cell setter
                 , @cell
             .set! $ fn (self value)
-              hint-fn $ Fn (AtomState T) T (-> Unit) (:generics T)
+              fn-type $ Fn (AtomState T) T (-> Unit) (:generics T)
               match self $
                 :atom cell setter
                 do (reset! cell value) (setter value)
             .swap! $ fn (self transform)
-              hint-fn $ Fn (AtomState T)
+              fn-type $ Fn (AtomState T)
                 Fn T $ -> T
                 -> Unit
                 :generics T
@@ -352,6 +338,23 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
+        'create-element $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn create-element (component props children)
+            fn-type $ Fn C P (List Child) (-> JsObject) (:generics C P Child) (:features :js-ffi)
+            let
+                host $ js-cast hooks $ quote app.core/ReactHooksHost
+              .element host component props children
+          :examples $ []
+        'create-fragment $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn create-fragment (children)
+            fn-type $ Fn
+              List $ JsNullish JsObject
+              -> JsObject
+              :features :js-ffi
+            let
+                host $ js-cast hooks $ quote app.core/ReactHooksHost
+              .fragment host children
+          :examples $ []
         'js{} $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro js{} (& args)
             quasiquote $ js-object $ ~@ args

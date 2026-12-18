@@ -4,7 +4,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import * as runtime from '../js-out/calcit.core.mjs';
 import {
-  use_atom, text_element, _$lt$gt as element, _$lt$gt$lt$gt as fragment,
+  use_atom, text_element, create_element, create_fragment,
   _$ampatom_state$colonderef$colonimpl_486f6f6b41746f6d496d706c as read,
   _$ampatom_state$colonset$bang$colonimpl_486f6f6b41746f6d496d706c as write,
   _$ampatom_state$colonswap$bang$colonimpl_486f6f6b41746f6d496d706c as swap,
@@ -15,7 +15,7 @@ test('scan visibility reads the latest cell during batched toggles and re-render
   let atom;
   function Screen() {
     atom = use_atom(false);
-    return fragment(element('visibility', {}, text_element('label', {}, String(read(atom)))));
+    return create_fragment([create_element('visibility', {}, [text_element('label', {}, String(read(atom)))])]);
   }
   let view;
   act(() => { view = create(React.createElement(Screen)); });
